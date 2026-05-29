@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>吳建樺 | 前端開發 · IT技術支援</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Space+Mono:wght@400;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --accent: #c8f542;
+      --accent2: #42f5c8;
+      --text: #f0ede6;
+      --muted: #8a8a8a;
+      --border: #2a2a2a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans TC', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2.5rem;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 7rem 2.5rem 4rem;
+      gap: 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-text { animation: fadeUp 0.9s ease both; }
+
+    .hero-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 28px; height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      white-space: nowrap;
+    }
+
+    h1 span {
+      color: var(--accent);
+      display: inline;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 420px;
+      margin-bottom: 2.5rem;
+      line-height: 1.8;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.8rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-family: 'Space Mono', monospace;
+      border: 1px solid;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero-visual {
+      animation: fadeUp 0.9s 0.2s ease both;
+      position: relative;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      position: relative;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 2rem;
+      width: 60px; height: 2px;
+      background: var(--accent);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent2);
+      margin-bottom: 1.5rem;
+    }
+
+    .status-dot::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: pulse 2s infinite;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    .info-item { }
+
+    .info-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6rem 2.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    h2 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 700;
+    }
+
+    /* ── ABOUT ── */
+    #about { border-top: 1px solid var(--border); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+      line-height: 1.9;
+    }
+
+    .about-text p strong { color: var(--text); font-weight: 500; }
+
+    .about-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .stat-item {
+      border-left: 2px solid var(--accent);
+      padding-left: 1.2rem;
+    }
+
+    .stat-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .stat-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── SKILLS ── */
+    #skills { border-top: 1px solid var(--border); }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .skill-block {
+      background: var(--surface);
+      padding: 2rem;
+      transition: background 0.2s;
+    }
+
+    .skill-block:hover { background: var(--surface2); }
+
+    .skill-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .skill-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .skill-list {
+      list-style: none;
+    }
+
+    .skill-list li {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0.2rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .skill-list li::before {
+      content: '›';
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    /* ── EXPERIENCE ── */
+    #experience { border-top: 1px solid var(--border); }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2rem;
+      top: 0.4rem;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translateX(-3px);
+    }
+
+    .timeline-date {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--accent2);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-role {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .timeline-company {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .timeline-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* ── EDUCATION ── */
+    #education { border-top: 1px solid var(--border); }
+
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--border);
+    }
+
+    .edu-card {
+      background: var(--surface);
+      padding: 2.5rem;
+    }
+
+    .edu-period {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      margin-bottom: 0.8rem;
+    }
+
+    .edu-school {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .edu-dept {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ── CERTS ── */
+    #certs { border-top: 1px solid var(--border); }
+
+    .cert-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .cert-item {
+      background: var(--surface);
+      padding: 1.5rem 1.8rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: background 0.2s;
+    }
+
+    .cert-item:hover { background: var(--surface2); }
+
+    .cert-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 0.55rem;
+      flex-shrink: 0;
+    }
+
+    .cert-name {
+      font-size: 0.83rem;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .cert-org {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .contact-heading {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .contact-heading span { color: var(--accent); }
+
+    .contact-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 2rem;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.2rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .contact-link:hover {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .contact-link-icon {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      min-width: 50px;
+    }
+
+    .contact-link-text {
+      font-size: 0.85rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+
+      #hero {
+        grid-template-columns: 1fr;
+        padding: 6rem 1.5rem 3rem;
+        gap: 2.5rem;
+      }
+
+      section { padding: 4rem 1.5rem; }
+
+      .about-grid,
+      .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+
+      .skills-grid { grid-template-columns: 1fr; }
+      .edu-grid { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">WU JIAN-HUA</div>
+  <ul class="nav-links">
+    <li><a href="#about">關於我</a></li>
+    <li><a href="#skills">技能</a></li>
+    <li><a href="#experience">經驗</a></li>
+    <li><a href="#certs">證照</a></li>
+    <li><a href="#contact">聯絡</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-text">
+    <div class="hero-tag">前端開發 · IT支援 · 數位內容</div>
+    <h1>吳建<span>樺</span></h1>
+    <p class="hero-desc">
+      畢業於文藻外語大學數位內容應用與管理系，具備網頁前端開發基礎、IT系統維護概念，以及豐富的 AI 工具應用能力，持續朝前端工程師方向精進。
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-primary">與我聯絡</a>
+      <a href="https://evoart0973545021.wixsite.com/jianhua" target="_blank" class="btn btn-outline">個人作品集 ↗</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="status-dot">求職中 · 隨時可上班</div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">地點</div>
+          <div class="info-value">高雄市</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">年齡</div>
+          <div class="info-value">22 歲</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">學歷</div>
+          <div class="info-value">文藻外語大學</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">工作年資</div>
+          <div class="info-value">3–4 年</div>
+        </div>
+        <div class="info-item" style="grid-column: span 2">
+          <div class="info-label">希望職稱</div>
+          <div class="info-value">前端工程師 · MIS · IT技術支援</div>
+        </div>
+        <div class="info-item" style="grid-column: span 2">
+          <div class="info-label">工作型態</div>
+          <div class="info-value">全職 · 可遠端 · 可輪班</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <h2>關於我</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        您好，我是<strong>吳建樺</strong>，畢業於文藻外語大學數位內容應用與管理系。在學期間自學 <strong>Python</strong> 程式設計與 <strong>HTML/CSS</strong> 網頁製作，並運用 Manus AI 工具獨立完成個人汽車品牌網頁作品，展現從設計到上線的完整實作能力。
+      </p>
+      <p>
+        持有<strong>乙級電腦軟體應用技術士</strong>、丙級網頁設計技術士、TQC 系列認證及 Google Analytics 個人認證等多項 IT 與設計相關證照。目前持續透過 freeCodeCamp 自學 Python，朝前端開發方向精進。
+      </p>
+      <p>
+        曾於<strong>王品餐飲集團</strong>擔任廚房值班，培養高壓環境下的團隊協作、流程管控與跨部門溝通能力。對 AI 應用、數位內容與科技業充滿熱忱，學習意願強烈，期望能投入相關工作持續精進。
+      </p>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-item">
+        <div class="stat-num">3–4</div>
+        <div class="stat-desc">年工作經歷</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">10+</div>
+        <div class="stat-desc">張專業證照</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">2</div>
+        <div class="stat-desc">個作品集網站</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <h2>技能專長</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid reveal">
+    <div class="skill-block">
+      <div class="skill-icon">💻</div>
+      <div class="skill-title">程式 / 網頁</div>
+      <ul class="skill-list">
+        <li>HTML / CSS 基礎網頁製作</li>
+        <li>Python 基礎語法與程式練習</li>
+        <li>freeCodeCamp 持續自學中</li>
+      </ul>
+    </div>
+    <div class="skill-block">
+      <div class="skill-icon">🤖</div>
+      <div class="skill-title">AI 工具</div>
+      <ul class="skill-list">
+        <li>ChatGPT · Gemini · Claude AI</li>
+        <li>Manus AI 網頁視覺生成</li>
+        <li>LTX Studio AI 影片製作</li>
+        <li>Canva 設計排版</li>
+      </ul>
+    </div>
+    <div class="skill-block">
+      <div class="skill-icon">📊</div>
+      <div class="skill-title">辦公室軟體</div>
+      <ul class="skill-list">
+        <li>Word / Excel / PowerPoint</li>
+        <li>Google Analytics 認證</li>
+        <li>中文輸入 74字/分（TQC）</li>
+        <li>英文輸入 28字/分（TQC）</li>
+      </ul>
+    </div>
+    <div class="skill-block">
+      <div class="skill-icon">🤝</div>
+      <div class="skill-title">軟實力</div>
+      <ul class="skill-list">
+        <li>主動學習 · 快速自主進修</li>
+        <li>團隊協作 · 跨部門溝通</li>
+        <li>專案管理 · 進度規劃</li>
+        <li>高壓環境穩定執行</li>
+      </ul>
+    </div>
+    <div class="skill-block">
+      <div class="skill-icon">🔧</div>
+      <div class="skill-title">IT 概念</div>
+      <ul class="skill-list">
+        <li>IT 系統維護基礎概念</li>
+        <li>雲端技術及網路服務（TQC）</li>
+        <li>資訊安全基本認知</li>
+      </ul>
+    </div>
+    <div class="skill-block">
+      <div class="skill-icon">🎓</div>
+      <div class="skill-title">語文能力</div>
+      <ul class="skill-list">
+        <li>中文 — 母語</li>
+        <li>BAP 商務專業應用能力認證</li>
+        <li>英語基礎溝通能力</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-num">03</span>
+    <h2>工作經驗</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-date">2023/07 — 2026/03 ｜ 2年9個月</div>
+      <div class="timeline-role">廚房人員 · 值班管理</div>
+      <div class="timeline-company">王品餐飲股份有限公司 ｜ 高雄市前鎮區</div>
+      <div class="timeline-desc">
+        擔任廚房值班，負責同仁調度與現場流程管控。在高壓環境中維持穩定執行力，並與外場跨部門協作，培養強韌的抗壓性與溝通能力，這些特質同樣適用於 IT 支援與開發團隊的協作情境。
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-date">2019/03 — 2021/03 ｜ 2年1個月</div>
+      <div class="timeline-role">餐飲服務生</div>
+      <div class="timeline-company">和德昌股份有限公司 ｜ 高雄市前鎮區</div>
+      <div class="timeline-desc">
+        擔任服務員，負責顧客服務與現場作業，培養服務品質意識與即時應變能力。
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-date">2021/09 — 2025/11 ｜ 在學期間</div>
+      <div class="timeline-role">專題組長 · 自主學習</div>
+      <div class="timeline-company">文藻外語大學 ｜ 數位內容應用與管理系</div>
+      <div class="timeline-desc">
+        擔任專題組長，負責進度規劃、工作分配與影片製作，培養跨成員協調與專案執行能力。獨立完成個人作品集網站及 AI 生成汽車品牌網頁，展現設計到上線的完整實作能力。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header reveal">
+    <span class="section-num">04</span>
+    <h2>學歷</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="edu-period">2021/09 — 2025/11</div>
+      <div class="edu-school">文藻外語大學</div>
+      <div class="edu-dept">數位內容應用與管理系 ｜ 四技畢業</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-period">2019/09 — 2021/06</div>
+      <div class="edu-school">私立三信家商</div>
+      <div class="edu-dept">資料處理科 ｜ 高職畢業</div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="section-header reveal">
+    <span class="section-num">05</span>
+    <h2>證照 · 認證</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="cert-list reveal">
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">乙級電腦軟體應用技術士</div>
+        <div class="cert-org">勞動部勞動力發展署技能檢定中心</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">丙級網頁設計技術士</div>
+        <div class="cert-org">勞動部勞動力發展署技能檢定中心</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">丙級電腦軟體應用技術士</div>
+        <div class="cert-org">勞動部勞動力發展署技能檢定中心</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">Google Analytics 個人認證</div>
+        <div class="cert-org">Google</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">TQC 雲端技術及網路服務</div>
+        <div class="cert-org">財團法人中華民國電腦技能基金會</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">TQC 專業 e-office 人員</div>
+        <div class="cert-org">財團法人中華民國電腦技能基金會</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">TQC-OA Word / Excel / PowerPoint</div>
+        <div class="cert-org">財團法人中華民國電腦技能基金會</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">TQC-OA 中文 / 英文輸入</div>
+        <div class="cert-org">財團法人中華民國電腦技能基金會</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">BAP 商務專業應用能力國際認證</div>
+        <div class="cert-org">GLAD</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">一般安全衛生教育訓練結業證書</div>
+        <div class="cert-org">製造管理認證</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal">
+      <div class="contact-heading">來聊聊<br/><span>合作機會</span></div>
+      <p class="contact-sub">歡迎任何工作機會或合作洽談，目前積極尋找全職職位，隨時可上班。</p>
+      <a href="mailto:evoart0973545021@gmail.com" class="btn btn-primary">發送 Email ↗</a>
+    </div>
+    <div class="contact-links reveal">
+      <a href="mailto:evoart0973545021@gmail.com" class="contact-link">
+        <span class="contact-link-icon">EMAIL</span>
+        <span class="contact-link-text">evoart0973545021@gmail.com</span>
+      </a>
+      <a href="tel:0973545021" class="contact-link">
+        <span class="contact-link-icon">TEL</span>
+        <span class="contact-link-text">0973-545-021</span>
+      </a>
+      <a href="https://evoart0973545021.wixsite.com/jianhua" target="_blank" class="contact-link">
+        <span class="contact-link-icon">SITE</span>
+        <span class="contact-link-text">個人作品集網站 ↗</span>
+      </a>
+      <a href="https://apexmotors-vcpww69z.manus.space" target="_blank" class="contact-link">
+        <span class="contact-link-icon">WORK</span>
+        <span class="contact-link-text">AI 生成作品 — Apex Motors ↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2025 吳建樺 · 高雄市 · 前端開發 · IT技術支援
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
